@@ -1,0 +1,42 @@
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
+android {
+    namespace 'com.mitora.airstrings'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'com.mitora.airstrtest'
+        minSdk 26
+        targetSdk 35
+        versionCode 25
+        versionName '0.8.5'
+        resValue 'string', 'app_name', 'AirStrings R19 QA'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    androidResources { noCompress 'task', 'wav' }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}
+dependencies {
+    implementation 'androidx.activity:activity:1.10.0'
+    implementation 'androidx.camera:camera-core:1.4.1'
+    implementation 'androidx.camera:camera-camera2:1.4.1'
+    implementation 'androidx.camera:camera-lifecycle:1.4.1'
+    implementation 'androidx.camera:camera-view:1.4.1'
+    implementation 'com.google.mediapipe:tasks-vision:0.10.21'
+}
+tasks.register('downloadHandModel') {
+    def outFile = file('src/main/assets/hand_landmarker.task')
+    outputs.file(outFile)
+    doLast {
+        if (!outFile.exists() || outFile.length() < 100000) {
+            outFile.parentFile.mkdirs()
+            def tmp = file(outFile.path + '.part')
+            new URL('https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task').withInputStream { input -> tmp.withOutputStream { output -> output << input } }
+            if (tmp.length() < 100000) throw new GradleException('Invalid Hand Landmarker model')
+            if (!tmp.renameTo(outFile)) throw new GradleException('Cannot install Hand Landmarker model')
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'downloadHandModel' }

@@ -1,0 +1,23 @@
+.gradle/
+**/build/
+local.properties
+test-out/
+.idea/
+*.iml
+
+# Local signing, credentials and generated artifacts
+*.jks
+*.keystore
+*.apk
+*.aab
+*.log
+*.pyc
+__pycache__/
+.env
+.env.*
+keystore.properties
+signing.properties
+
+# Official MediaPipe model is downloaded by Gradle at build time.
+app/src/main/assets/hand_landmarker.task
+app/src/main/assets/hand_landmarker.task.part
